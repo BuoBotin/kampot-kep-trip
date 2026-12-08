@@ -43,8 +43,10 @@ function loadSavedBudget() {
 }
 
 // 16px on phones so iOS never zooms the page when an input is focused
-const inputCls =
-  'glass-well rounded-full h-11 sm:h-10 text-base sm:text-sm font-heading font-semibold tabular-nums text-right text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-coastal/40 dark:focus:ring-sky-300/40';
+const inputBaseCls =
+  'glass-well rounded-full h-11 sm:h-10 text-base sm:text-sm font-heading font-semibold tabular-nums text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-coastal/40 dark:focus:ring-sky-300/40';
+
+const inputCls = `${inputBaseCls} text-right`;
 
 const stepBtn =
   'glass-tile w-11 h-11 sm:w-10 sm:h-10 rounded-full text-lg leading-none text-slate-800 dark:text-slate-100 flex items-center justify-center shrink-0';
@@ -312,7 +314,7 @@ export default function BudgetCalculator() {
                     Math.min(8, Math.max(1, parseInt(e.target.value, 10) || 1))
                   )
                 }
-                className={`w-14 text-center ${inputCls}`}
+                className={`w-14 ${inputBaseCls} text-center px-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
               />
               <motion.button
                 type="button"

@@ -365,10 +365,15 @@
   z-index: 10;
 }
 
-/* Allow smooth single-finger vertical page scrolling past the map on touch phones */
+/* Allow smooth single-finger vertical page scrolling past inline map on touch phones;
+   fullscreen map overrides to touch-action: none for free one-finger panning */
 @media (pointer: coarse) {
   .leaflet-container {
     touch-action: pan-y !important;
+  }
+
+  .map-fullscreen .leaflet-container {
+    touch-action: none !important;
   }
 }
 

@@ -147,15 +147,17 @@ export default function RouteMap({
   onUserMapInteract,
   onPinSelectStop,
 }) {
-  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerGroupRef = useRef(null);
   const markersByLocationRef = useRef({});
   const isProgrammaticMoveRef = useRef(false);
   const programmaticTimerRef = useRef(null);
+  const isFullscreenRef = useRef(false);
   const onUserMapInteractRef = useRef(onUserMapInteract);
   onUserMapInteractRef.current = onUserMapInteract;
+  isFullscreenRef.current = isFullscreen;
 
   const markProgrammaticMove = (durationMs = 800) => {
     isProgrammaticMoveRef.current = true;
@@ -187,9 +189,9 @@ export default function RouteMap({
       touchZoom: true,
     });
 
-    // Enable smooth two-finger pan/zoom on touch devices while letting 1 thumb scroll the page
+    // Enable smooth two-finger pan/zoom on inline touch devices; allow 1-finger pan in fullscreen
     const handleTouchStart = (e) => {
-      if (!isMobileTouch) return;
+      if (!isMobileTouch || isFullscreenRef.current) return;
       if (e.touches && e.touches.length >= 2) {
         map.dragging.enable();
       } else {
@@ -197,7 +199,7 @@ export default function RouteMap({
       }
     };
     const handleTouchEnd = (e) => {
-      if (!isMobileTouch) return;
+      if (!isMobileTouch || isFullscreenRef.current) return;
       if (!e.touches || e.touches.length < 2) {
         map.dragging.disable();
       }
@@ -268,16 +270,46 @@ export default function RouteMap({
     };
   }, []);
 
-  // Re-measure map when mobile "Expand Map" toggle changes height
+  // Handle True Fullscreen mode: lock body scroll, enable 1-finger pan, Escape to close, invalidateSize
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    requestAnimationFrame(() => map.invalidateSize());
-    const timer = setTimeout(() => {
-      map.invalidateSize();
-    }, 240);
-    return () => clearTimeout(timer);
-  }, [isMobileExpanded]);
+
+    if (isFullscreen) {
+      document.body.style.overflow = 'hidden';
+      if (map && L.Browser.mobile) {
+        map.dragging.enable();
+      }
+    } else {
+      document.body.style.overflow = '';
+      if (map && L.Browser.mobile) {
+        map.dragging.disable();
+      }
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    if (map) {
+      requestAnimationFrame(() => map.invalidateSize());
+      const t1 = setTimeout(() => map.invalidateSize(), 160);
+      const t2 = setTimeout(() => map.invalidateSize(), 340);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        window.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = '';
+      };
+    }
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [isFullscreen]);
 
   // Render Markers & Dashed Polyline whenever Day or Day 2 Option changes
   useEffect(() => {
@@ -322,8 +354,8 @@ export default function RouteMap({
           maxWidth: isSmallScreen ? 220 : 270,
           closeButton: true,
           autoPan: true,
-          autoPanPaddingTopLeft: L.point(16, 72),
-          autoPanPaddingBottomRight: L.point(16, 24),
+          autoPanPaddingTopLeft: L.point(16, 16),
+          autoPanPaddingBottomRight: L.point(16, 16),
         }
       );
 
@@ -345,10 +377,8 @@ export default function RouteMap({
       if (mapModel.routeCoords.length > 0) {
         markProgrammaticMove(animate ? 700 : 250);
         const bounds = L.latLngBounds(mapModel.routeCoords);
-        const isSmall = typeof window !== 'undefined' && window.innerWidth < 640;
         map.fitBounds(bounds, {
-          paddingTopLeft: isSmall ? [28, 86] : [44, 72],
-          paddingBottomRight: isSmall ? [28, 36] : [44, 44],
+          padding: [36, 36],
           maxZoom: 13,
           animate,
           duration: 0.45,
@@ -442,84 +472,95 @@ export default function RouteMap({
     map.invalidateSize();
     markProgrammaticMove(750);
     const bounds = L.latLngBounds(mapModel.routeCoords);
-    const isSmall = typeof window !== 'undefined' && window.innerWidth < 640;
     map.fitBounds(bounds, {
-      paddingTopLeft: isSmall ? [28, 86] : [44, 72],
-      paddingBottomRight: isSmall ? [28, 36] : [44, 44],
+      padding: [36, 36],
       maxZoom: 13,
       animate: true,
       duration: 0.5,
     });
   };
 
-
   return (
     <div
       id="map"
-      className={`glass-bezel scroll-mt-24 p-2 ${
-        isMobileExpanded ? 'h-[440px]' : 'h-[300px] sm:h-[360px]'
-      } lg:h-[calc(100vh-7.5rem)] lg:min-h-[440px] transition-[height] duration-200 no-print`}
+      className={
+        isFullscreen
+          ? 'map-fullscreen fixed inset-0 z-50 h-[100dvh] w-screen bg-[#F3F6FA] dark:bg-[#050A14] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col no-print'
+          : 'glass-bezel scroll-mt-24 h-[56dvh] min-h-[420px] lg:h-[620px] overflow-hidden flex flex-col no-print'
+      }
     >
-      <div className="relative h-full rounded-[20px] overflow-hidden">
-        <div ref={containerRef} className="absolute inset-0" />
-
-        {/* Floating glass header bar: Route pill + Fit Route + Auto-Follow toggle */}
-        <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 right-2.5 sm:right-3 z-20 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
-          <div className="glass-float pointer-events-auto inline-flex max-w-full items-baseline gap-2 rounded-full px-3 sm:px-3.5 py-1.5">
+      {/* Attached Frosted-Glass Map Header Bar (outside map canvas -> zero popup overlap) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-black/5 dark:border-white/10 bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl shrink-0">
+        <div className="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
+          <div className="flex items-baseline gap-2 min-w-0">
             <span className="font-heading font-semibold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
               {mapModel.routeLabel}
             </span>
-            <span className="hidden xl:inline text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+            <span className="text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">
               {mapModel.pins.length} ចំណុច
             </span>
           </div>
 
-          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+          {isFullscreen ? (
             <motion.button
               type="button"
               whileTap={TAP_SPRING}
               transition={IOS_SPRING}
-              onClick={handleResetBounds}
-              className="glass-float rounded-full h-8 px-2.5 sm:px-3 text-[11px] sm:text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+              onClick={() => setIsFullscreen(false)}
+              className="glass-tile inline-flex items-center justify-center rounded-full min-h-[34px] px-3 text-xs font-heading font-semibold text-slate-900 dark:text-white shrink-0 whitespace-nowrap"
             >
-              មើលផ្លូវទាំងអស់
+              ✕ បិទ
             </motion.button>
+          ) : (
             <motion.button
               type="button"
               whileTap={TAP_SPRING}
               transition={IOS_SPRING}
-              onClick={onToggleAutoFollow}
-              aria-pressed={autoFollow}
-              className={`glass-float inline-flex items-center gap-1.5 rounded-full h-8 px-2.5 sm:px-3 text-[11px] sm:text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
-                autoFollow
-                  ? 'text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/35'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
+              onClick={() => setIsFullscreen(true)}
+              className="lg:hidden glass-tile inline-flex items-center justify-center rounded-full min-h-[34px] px-3 text-xs font-medium text-slate-900 dark:text-white shrink-0 whitespace-nowrap"
             >
-              <span
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  autoFollow
-                    ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]'
-                    : 'bg-slate-400 dark:bg-slate-500'
-                }`}
-              />
-              <span>Auto-Follow: {autoFollow ? 'On' : 'Off'}</span>
+              ពង្រីក Map
             </motion.button>
-          </div>
+          )}
         </div>
 
-        {/* Floating mobile expand control */}
-        <div className="absolute bottom-2.5 left-2.5 z-20 flex items-center gap-2 lg:hidden">
+        <div className="flex flex-wrap items-center gap-1.5">
           <motion.button
             type="button"
             whileTap={TAP_SPRING}
             transition={IOS_SPRING}
-            onClick={() => setIsMobileExpanded((prev) => !prev)}
-            className="glass-float rounded-full min-h-[38px] px-3.5 text-xs font-medium text-slate-900 dark:text-white"
+            onClick={handleResetBounds}
+            className="glass-tile rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
           >
-            {isMobileExpanded ? 'បង្រួម' : 'ពង្រីក Map'}
+            មើលផ្លូវទាំងអស់
+          </motion.button>
+          <motion.button
+            type="button"
+            whileTap={TAP_SPRING}
+            transition={IOS_SPRING}
+            onClick={onToggleAutoFollow}
+            aria-pressed={autoFollow}
+            className={`glass-tile inline-flex items-center gap-1.5 rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
+              autoFollow
+                ? 'text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/35'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full transition-colors ${
+                autoFollow
+                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]'
+                  : 'bg-slate-400 dark:bg-slate-500'
+              }`}
+            />
+            <span>Auto-Follow: {autoFollow ? 'On' : 'Off'}</span>
           </motion.button>
         </div>
+      </div>
+
+      {/* 100% Unobstructed Leaflet Map Canvas */}
+      <div className="relative flex-1 min-h-0 w-full">
+        <div ref={containerRef} className="absolute inset-0" />
       </div>
     </div>
   );
