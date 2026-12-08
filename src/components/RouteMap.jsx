@@ -536,9 +536,9 @@ export default function RouteMap({
           </div>
         </div>
 
-        {/* Mobile (< lg) clean 2-row header above the map (both buttons side-by-side) */}
-        <div className="flex lg:hidden flex-col gap-2">
-          <div className="flex items-center justify-between gap-2 min-w-0">
+        {/* Mobile (< lg) single-row header: route label + stop count on left, Expand/Close on right */}
+        <div className="flex lg:hidden items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 min-w-0">
             <span className="font-heading font-semibold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
               {mapModel.routeLabel}
             </span>
@@ -547,45 +547,45 @@ export default function RouteMap({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          {isFullscreen ? (
             <motion.button
               type="button"
               whileTap={TAP_SPRING}
               transition={IOS_SPRING}
-              onClick={handleResetBounds}
-              className="glass-tile inline-flex items-center justify-center rounded-full min-h-[38px] px-3 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+              onClick={() => setIsFullscreen(false)}
+              className="glass-tile inline-flex items-center justify-center rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-heading font-semibold text-slate-900 dark:text-white shrink-0 whitespace-nowrap"
             >
-              មើលផ្លូវទាំងអស់
+              ✕ បិទ
             </motion.button>
-
-            {isFullscreen ? (
-              <motion.button
-                type="button"
-                whileTap={TAP_SPRING}
-                transition={IOS_SPRING}
-                onClick={() => setIsFullscreen(false)}
-                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[38px] px-3 text-xs font-heading font-semibold text-slate-900 dark:text-white whitespace-nowrap"
-              >
-                ✕ បិទ
-              </motion.button>
-            ) : (
-              <motion.button
-                type="button"
-                whileTap={TAP_SPRING}
-                transition={IOS_SPRING}
-                onClick={() => setIsFullscreen(true)}
-                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[38px] px-3 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
-              >
-                ពង្រីក Map
-              </motion.button>
-            )}
-          </div>
+          ) : (
+            <motion.button
+              type="button"
+              whileTap={TAP_SPRING}
+              transition={IOS_SPRING}
+              onClick={() => setIsFullscreen(true)}
+              className="glass-tile inline-flex items-center justify-center rounded-full min-h-[34px] px-2.5 sm:px-3 text-[11px] sm:text-xs font-medium text-slate-900 dark:text-white shrink-0 whitespace-nowrap"
+            >
+              ពង្រីក Map
+            </motion.button>
+          )}
         </div>
       </div>
 
-      {/* 100% Unobstructed Leaflet Map Canvas */}
+      {/* Leaflet Map Canvas + Mobile bottom-left Fit Route pill */}
       <div className="relative flex-1 min-h-0 w-full">
         <div ref={containerRef} className="absolute inset-0" />
+
+        <div className="lg:hidden absolute bottom-3 left-3 z-[400] pointer-events-none">
+          <motion.button
+            type="button"
+            whileTap={TAP_SPRING}
+            transition={IOS_SPRING}
+            onClick={handleResetBounds}
+            className="pointer-events-auto glass-float inline-flex items-center justify-center rounded-full min-h-[36px] px-3.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+          >
+            មើលផ្លូវទាំងអស់
+          </motion.button>
+        </div>
       </div>
     </div>
   );
