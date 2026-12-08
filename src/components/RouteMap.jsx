@@ -321,12 +321,9 @@ export default function RouteMap({
         {
           maxWidth: isSmallScreen ? 220 : 270,
           closeButton: true,
-          autoPanPaddingTopLeft: isSmallScreen
-            ? L.point(14, 102)
-            : L.point(24, 92),
-          autoPanPaddingBottomRight: isSmallScreen
-            ? L.point(14, 24)
-            : L.point(24, 24),
+          autoPan: true,
+          autoPanPaddingTopLeft: L.point(16, 72),
+          autoPanPaddingBottomRight: L.point(16, 24),
         }
       );
 
@@ -396,21 +393,45 @@ export default function RouteMap({
     const targetLatLng = L.latLng(entry.pin.coords);
     const distanceMeters = currentCenter.distanceTo(targetLatLng);
 
-    markProgrammaticMove(850);
+    const openPopupWithClearance = () => {
+      markProgrammaticMove(450);
+      entry.marker.openPopup();
+    };
 
-    // Smooth pan when already zoomed in on nearby stops; crisp flyTo for larger hops
+    // Already centered at target zoom -> open immediately so autoPan keeps it clear of header
+    if (currentZoom >= targetZoom && distanceMeters < 40) {
+      openPopupWithClearance();
+      return;
+    }
+
+    let opened = false;
+    const onMoveDone = () => {
+      if (opened) return;
+      opened = true;
+      openPopupWithClearance();
+    };
+
+    markProgrammaticMove(1100);
+    map.once('moveend', onMoveDone);
+
+    // Open popup after flyTo/panTo finishes so autoPanPaddingTopLeft is never cancelled mid-flight
     if (currentZoom >= 13 && distanceMeters < 4500) {
       map.panTo(targetLatLng, {
         animate: true,
-        duration: 0.55,
+        duration: 0.45,
       });
     } else {
       map.flyTo(targetLatLng, targetZoom, {
         animate: true,
-        duration: 0.65,
+        duration: 0.55,
       });
     }
-    entry.marker.openPopup();
+
+    const fallbackTimer = setTimeout(onMoveDone, 680);
+    return () => {
+      clearTimeout(fallbackTimer);
+      map.off('moveend', onMoveDone);
+    };
   }, [focusedRequest, autoFollow]);
 
   const handleResetBounds = () => {

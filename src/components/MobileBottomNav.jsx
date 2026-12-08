@@ -26,6 +26,7 @@ export default function MobileBottomNav({ activeSection, onSelectSection }) {
                 href={tab.href}
                 whileTap={TAP_SPRING}
                 transition={IOS_SPRING}
+                onPointerDown={() => onSelectSection?.(tab.id)}
                 onClick={() => onSelectSection?.(tab.id)}
                 className={`relative min-h-[44px] px-1 flex items-center justify-center rounded-full text-[11px] leading-none font-heading font-semibold whitespace-nowrap transition-colors duration-200 ${
                   isActive

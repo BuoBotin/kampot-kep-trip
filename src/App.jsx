@@ -51,9 +51,46 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Active section scroll spy using true document coordinates (safe with sticky columns)
+  // Active section scroll spy: IntersectionObserver (-25% 0px -55% 0px) on mobile + doc-top on desktop
   useEffect(() => {
     const getDocTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const mobileIds = [
+      'overview',
+      'bookings',
+      'itinerary',
+      'budget',
+      'checklist',
+    ];
+
+    let mobileObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      mobileObserver = new IntersectionObserver(
+        (entries) => {
+          if (window.innerWidth >= 1024) return;
+          if (Date.now() < manualNavLockUntilRef.current && manualNavRef.current) {
+            return;
+          }
+          const visible = entries.filter((e) => e.isIntersecting);
+          if (visible.length === 0) return;
+
+          // Pick the section whose top is closest to the upper-middle trigger band
+          const best = visible.sort(
+            (a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top)
+          )[0];
+          const id = best.target.id;
+          if (id) setActiveSection(id);
+        },
+        {
+          rootMargin: '-25% 0px -55% 0px',
+          threshold: 0,
+        }
+      );
+
+      mobileIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) mobileObserver.observe(el);
+      });
+    }
 
     const handleScroll = () => {
       if (Date.now() < manualNavLockUntilRef.current && manualNavRef.current) {
@@ -61,19 +98,19 @@ export default function App() {
         return;
       }
 
-      if (window.scrollY < 80) {
+      if (window.scrollY < 60) {
         manualNavRef.current = null;
         setActiveSection('overview');
         return;
       }
 
-      const scrollPos = window.scrollY + 140;
       const isDesktop = window.innerWidth >= 1024;
       const atPageBottom =
         window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 60;
+        document.documentElement.scrollHeight - 80;
 
       if (isDesktop) {
+        const scrollPos = window.scrollY + 140;
         const desktopIds = ['overview', 'bookings', 'itinerary', 'budget'];
         let current = 'overview';
 
@@ -93,19 +130,14 @@ export default function App() {
 
         setActiveSection(current);
       } else {
-        const mobileIds = [
-          'overview',
-          'bookings',
-          'itinerary',
-          'budget',
-          'checklist',
-        ];
+        // Sync fast iOS momentum flings using the same upper-45% viewport trigger band
+        const mobileTriggerPos = window.scrollY + window.innerHeight * 0.42;
         let current = 'overview';
 
         for (const id of mobileIds) {
           const el = document.getElementById(id);
           if (!el) continue;
-          if (getDocTop(el) <= scrollPos) {
+          if (getDocTop(el) <= mobileTriggerPos) {
             current = id;
           }
         }
@@ -122,6 +154,7 @@ export default function App() {
     window.addEventListener('resize', handleScroll, { passive: true });
     handleScroll();
     return () => {
+      if (mobileObserver) mobileObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
