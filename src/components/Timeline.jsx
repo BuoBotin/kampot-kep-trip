@@ -227,6 +227,7 @@ export default function Timeline({
     lastScrolledStopIdRef.current = null;
 
     const handleUserScroll = () => {
+      if (window.innerWidth < 1024) return;
       if (!hasUserScrolledRef.current && Math.abs(window.scrollY - baselineScrollYRef.current) > 4) {
         hasUserScrolledRef.current = true;
       }
@@ -235,7 +236,9 @@ export default function Timeline({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!hasUserScrolledRef.current || !autoFollowRef.current) return;
+        if (window.innerWidth < 1024 || !hasUserScrolledRef.current || !autoFollowRef.current) {
+          return;
+        }
 
         const intersecting = entries
           .filter((entry) => entry.isIntersecting)

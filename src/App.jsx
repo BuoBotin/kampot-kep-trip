@@ -201,7 +201,9 @@ export default function App() {
   }, []);
 
   const handleScrollActiveStop = useCallback((stop) => {
-    if (!stop) return;
+    if (!stop || (typeof window !== 'undefined' && window.innerWidth < 1024)) {
+      return;
+    }
     setFocusedRequest((prev) => {
       if (prev?.stopId === stop.id && prev?.source === 'scroll') return prev;
       return {

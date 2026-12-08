@@ -540,7 +540,7 @@ export default function RouteMap({
             transition={IOS_SPRING}
             onClick={onToggleAutoFollow}
             aria-pressed={autoFollow}
-            className={`glass-tile inline-flex items-center gap-1.5 rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
+            className={`hidden lg:inline-flex glass-tile items-center gap-1.5 rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
               autoFollow
                 ? 'text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/35'
                 : 'text-slate-600 dark:text-slate-300'
