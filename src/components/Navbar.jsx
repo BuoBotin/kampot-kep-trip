@@ -13,6 +13,9 @@ const NAV_LINKS = [
 
 const iconProps = { strokeWidth: 1.6, className: 'w-[18px] h-[18px] shrink-0' };
 
+const navSurfaceCls =
+  'bg-[#f4f7f8]/95 dark:bg-[#0b1120]/95 backdrop-blur-md border border-white/85 dark:border-white/14 shadow-[0_10px_36px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)]';
+
 export default function Navbar({
   activeSection,
   onSelectSection,
@@ -25,7 +28,7 @@ export default function Navbar({
   return (
     <header className="sticky top-[max(0.5rem,env(safe-area-inset-top))] md:top-3 z-40 px-3 md:px-6">
       {/* Desktop floating pill */}
-      <div className="glass-chrome hidden md:flex mx-auto max-w-6xl min-h-[60px] py-1.5 pl-6 pr-2.5 rounded-full items-center justify-between gap-4">
+      <div className={`${navSurfaceCls} hidden md:flex mx-auto max-w-6xl min-h-[60px] py-1.5 pl-6 pr-2.5 rounded-full items-center justify-between gap-4`}>
         <a
           href="#overview"
           onClick={() => onSelectSection?.('overview')}
@@ -84,7 +87,7 @@ export default function Navbar({
       </div>
 
       {/* Compact single-row Mobile floating pill (px-3 py-2, 44px toggle target) */}
-      <div className="glass-chrome flex md:hidden px-3 py-2 rounded-full items-center justify-between gap-2">
+      <div className={`${navSurfaceCls} flex md:hidden px-3 py-2 rounded-full items-center justify-between gap-2`}>
         <a
           href="#overview"
           onClick={() => onSelectSection?.('overview')}

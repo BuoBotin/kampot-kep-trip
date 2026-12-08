@@ -486,7 +486,7 @@ export default function RouteMap({
       className={
         isFullscreen
           ? 'map-fullscreen fixed inset-0 z-50 h-[100dvh] w-screen bg-[#F3F6FA] dark:bg-[#050A14] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col no-print'
-          : 'glass-bezel scroll-mt-24 h-[56dvh] min-h-[420px] lg:h-[620px] xl:h-[680px] overflow-hidden flex flex-col no-print'
+          : 'glass-bezel scroll-mt-24 h-[56dvh] min-h-[420px] lg:h-full lg:min-h-0 overflow-hidden flex flex-col no-print'
       }
     >
       {/* Frosted-Glass Map Header Bar: 1 balanced row on lg+, clean 2-row (no gap) on mobile */}
@@ -536,9 +536,9 @@ export default function RouteMap({
           </div>
         </div>
 
-        {/* Mobile (< lg) clean 2-row header with zero awkward empty gaps */}
+        {/* Mobile (< lg) clean 2-row header above the map (both buttons side-by-side) */}
         <div className="flex lg:hidden flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2 min-w-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
             <span className="font-heading font-semibold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
               {mapModel.routeLabel}
             </span>
@@ -547,13 +547,13 @@ export default function RouteMap({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <motion.button
               type="button"
               whileTap={TAP_SPRING}
               transition={IOS_SPRING}
               onClick={handleResetBounds}
-              className="glass-tile rounded-full min-h-[36px] px-3.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+              className="glass-tile inline-flex items-center justify-center rounded-full min-h-[38px] px-3 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
             >
               មើលផ្លូវទាំងអស់
             </motion.button>
@@ -564,7 +564,7 @@ export default function RouteMap({
                 whileTap={TAP_SPRING}
                 transition={IOS_SPRING}
                 onClick={() => setIsFullscreen(false)}
-                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[36px] px-3.5 text-xs font-heading font-semibold text-slate-900 dark:text-white whitespace-nowrap"
+                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[38px] px-3 text-xs font-heading font-semibold text-slate-900 dark:text-white whitespace-nowrap"
               >
                 ✕ បិទ
               </motion.button>
@@ -574,7 +574,7 @@ export default function RouteMap({
                 whileTap={TAP_SPRING}
                 transition={IOS_SPRING}
                 onClick={() => setIsFullscreen(true)}
-                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[36px] px-3.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[38px] px-3 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
               >
                 ពង្រីក Map
               </motion.button>

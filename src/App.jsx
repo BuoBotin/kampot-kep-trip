@@ -282,7 +282,7 @@ export default function App() {
                   />
                 </div>
 
-                <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+                <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start lg:h-[calc(100vh-7rem)] lg:min-h-[580px]">
                   <RouteMap
                     activeDay={activeDay}
                     day2Option={day2Option}
