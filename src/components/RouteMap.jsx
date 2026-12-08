@@ -354,8 +354,8 @@ export default function RouteMap({
           maxWidth: isSmallScreen ? 220 : 270,
           closeButton: true,
           autoPan: true,
-          autoPanPaddingTopLeft: L.point(16, 16),
-          autoPanPaddingBottomRight: L.point(16, 16),
+          autoPanPaddingTopLeft: L.point(16, 72),
+          autoPanPaddingBottomRight: L.point(16, 24),
         }
       );
 
@@ -486,13 +486,59 @@ export default function RouteMap({
       className={
         isFullscreen
           ? 'map-fullscreen fixed inset-0 z-50 h-[100dvh] w-screen bg-[#F3F6FA] dark:bg-[#050A14] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col no-print'
-          : 'glass-bezel scroll-mt-24 h-[56dvh] min-h-[420px] lg:h-[620px] overflow-hidden flex flex-col no-print'
+          : 'glass-bezel scroll-mt-24 h-[56dvh] min-h-[420px] lg:h-[620px] xl:h-[680px] overflow-hidden flex flex-col no-print'
       }
     >
-      {/* Attached Frosted-Glass Map Header Bar (outside map canvas -> zero popup overlap) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-black/5 dark:border-white/10 bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl shrink-0">
-        <div className="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
-          <div className="flex items-baseline gap-2 min-w-0">
+      {/* Frosted-Glass Map Header Bar: 1 balanced row on lg+, clean 2-row (no gap) on mobile */}
+      <div className="px-3.5 py-2.5 border-b border-black/5 dark:border-white/10 bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl shrink-0">
+        {/* Desktop (lg+) single-row header */}
+        <div className="hidden lg:flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 min-w-0">
+            <span className="font-heading font-semibold text-xs xl:text-[13px] text-slate-900 dark:text-white truncate">
+              {mapModel.routeLabel}
+            </span>
+            <span className="text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0">
+              ({mapModel.pins.length} ចំណុច)
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <motion.button
+              type="button"
+              whileTap={TAP_SPRING}
+              transition={IOS_SPRING}
+              onClick={handleResetBounds}
+              className="glass-tile rounded-full h-8 px-2.5 xl:px-3 text-[11px] xl:text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+            >
+              មើលផ្លូវទាំងអស់
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={TAP_SPRING}
+              transition={IOS_SPRING}
+              onClick={onToggleAutoFollow}
+              aria-pressed={autoFollow}
+              className={`glass-tile inline-flex items-center gap-1.5 rounded-full h-8 px-2.5 xl:px-3 text-[11px] xl:text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
+                autoFollow
+                  ? 'text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/35'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full transition-colors ${
+                  autoFollow
+                    ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]'
+                    : 'bg-slate-400 dark:bg-slate-500'
+                }`}
+              />
+              <span>Auto-Follow: {autoFollow ? 'On' : 'Off'}</span>
+            </motion.button>
+          </div>
+        </div>
+
+        {/* Mobile (< lg) clean 2-row header with zero awkward empty gaps */}
+        <div className="flex lg:hidden flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2 min-w-0">
             <span className="font-heading font-semibold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
               {mapModel.routeLabel}
             </span>
@@ -501,60 +547,39 @@ export default function RouteMap({
             </span>
           </div>
 
-          {isFullscreen ? (
+          <div className="flex items-center justify-between gap-2">
             <motion.button
               type="button"
               whileTap={TAP_SPRING}
               transition={IOS_SPRING}
-              onClick={() => setIsFullscreen(false)}
-              className="glass-tile inline-flex items-center justify-center rounded-full min-h-[34px] px-3 text-xs font-heading font-semibold text-slate-900 dark:text-white shrink-0 whitespace-nowrap"
+              onClick={handleResetBounds}
+              className="glass-tile rounded-full min-h-[36px] px-3.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
             >
-              ✕ បិទ
+              មើលផ្លូវទាំងអស់
             </motion.button>
-          ) : (
-            <motion.button
-              type="button"
-              whileTap={TAP_SPRING}
-              transition={IOS_SPRING}
-              onClick={() => setIsFullscreen(true)}
-              className="lg:hidden glass-tile inline-flex items-center justify-center rounded-full min-h-[34px] px-3 text-xs font-medium text-slate-900 dark:text-white shrink-0 whitespace-nowrap"
-            >
-              ពង្រីក Map
-            </motion.button>
-          )}
-        </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <motion.button
-            type="button"
-            whileTap={TAP_SPRING}
-            transition={IOS_SPRING}
-            onClick={handleResetBounds}
-            className="glass-tile rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
-          >
-            មើលផ្លូវទាំងអស់
-          </motion.button>
-          <motion.button
-            type="button"
-            whileTap={TAP_SPRING}
-            transition={IOS_SPRING}
-            onClick={onToggleAutoFollow}
-            aria-pressed={autoFollow}
-            className={`hidden lg:inline-flex glass-tile items-center gap-1.5 rounded-full min-h-[34px] px-3 text-[11px] sm:text-xs font-heading font-semibold whitespace-nowrap transition-colors ${
-              autoFollow
-                ? 'text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/35'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full transition-colors ${
-                autoFollow
-                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)]'
-                  : 'bg-slate-400 dark:bg-slate-500'
-              }`}
-            />
-            <span>Auto-Follow: {autoFollow ? 'On' : 'Off'}</span>
-          </motion.button>
+            {isFullscreen ? (
+              <motion.button
+                type="button"
+                whileTap={TAP_SPRING}
+                transition={IOS_SPRING}
+                onClick={() => setIsFullscreen(false)}
+                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[36px] px-3.5 text-xs font-heading font-semibold text-slate-900 dark:text-white whitespace-nowrap"
+              >
+                ✕ បិទ
+              </motion.button>
+            ) : (
+              <motion.button
+                type="button"
+                whileTap={TAP_SPRING}
+                transition={IOS_SPRING}
+                onClick={() => setIsFullscreen(true)}
+                className="glass-tile inline-flex items-center justify-center rounded-full min-h-[36px] px-3.5 text-xs font-medium text-slate-900 dark:text-white whitespace-nowrap"
+              >
+                ពង្រីក Map
+              </motion.button>
+            )}
+          </div>
         </div>
       </div>
 
