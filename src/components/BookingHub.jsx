@@ -38,7 +38,7 @@ function Badge({ children }) {
 }
 
 const pillCls =
-  'glass-tile inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-sm font-medium text-slate-900 dark:text-slate-50 hover:bg-white/80 dark:hover:bg-white/15 transition-colors';
+  'glass-tile inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap text-slate-900 dark:text-slate-50 hover:bg-white/80 dark:hover:bg-white/15 transition-colors';
 
 export default function BookingHub() {
   const { accommodation: a, motorbikes: m, summary: s } = CONFIRMED_BOOKINGS;
@@ -85,15 +85,17 @@ export default function BookingHub() {
               <Row label="នៅខ្វះ">{usd(a.payment.receiptBalance)}</Row>
             </dl>
 
-            <div className="mt-auto pt-5 flex flex-wrap items-center gap-2">
+            <div className="mt-auto pt-5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <motion.a
                 href={a.contacts.phoneHref}
                 whileTap={TAP_SPRING}
                 transition={IOS_SPRING}
+                aria-label={`Call ${a.contacts.phoneDisplay}`}
                 className={pillCls}
               >
-                <Phone strokeWidth={1.6} className="w-4 h-4" />
-                {a.contacts.phoneDisplay}
+                <Phone strokeWidth={1.6} className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Call</span>
+                <span className="hidden sm:inline">{a.contacts.phoneDisplay}</span>
               </motion.a>
               <motion.a
                 href={a.contacts.telegramHref}
@@ -101,9 +103,13 @@ export default function BookingHub() {
                 rel="noopener noreferrer"
                 whileTap={TAP_SPRING}
                 transition={IOS_SPRING}
+                aria-label={`Telegram ${a.contacts.telegramDisplay}`}
                 className={pillCls}
               >
-                Telegram {a.contacts.telegramDisplay}
+                <span className="sm:hidden">Telegram</span>
+                <span className="hidden sm:inline">
+                  Telegram {a.contacts.telegramDisplay}
+                </span>
               </motion.a>
               <motion.a
                 href={a.contacts.mapsHref}
@@ -111,10 +117,12 @@ export default function BookingHub() {
                 rel="noopener noreferrer"
                 whileTap={TAP_SPRING}
                 transition={IOS_SPRING}
+                aria-label="Open Kampot River Bungalow in Google Maps"
                 className={pillCls}
               >
-                <MapPin strokeWidth={1.6} className="w-4 h-4" />
-                Google Maps
+                <MapPin strokeWidth={1.6} className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Maps</span>
+                <span className="hidden sm:inline">Google Maps</span>
               </motion.a>
             </div>
           </motion.article>
